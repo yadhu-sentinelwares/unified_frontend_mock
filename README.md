@@ -20,6 +20,35 @@ npm run typecheck
 npm run build      # output in dist/
 ```
 
+## Deploy to Cloudflare
+
+The app is a static single-page site. `wrangler.jsonc` serves `dist/` as Cloudflare
+Workers static assets with `not_found_handling: single-page-application`, so a reload
+on any route (for example `/surfacia/findings/chains`) returns the app.
+
+```bash
+npx wrangler login          # once
+npm run cf:check            # build and validate the config (no upload)
+npm run cf:preview          # build and run it locally the way Cloudflare serves it
+npm run deploy              # build and publish to your Cloudflare account
+```
+
+Or connect the Git repository in the Cloudflare dashboard (Workers Builds):
+build command `npm run build`, deploy command `npx wrangler deploy`, Node 22
+(`.node-version`).
+
+`public/_headers` ships with the build: security headers (CSP, frame denial, nosniff,
+referrer and permissions policy), one-year caching for hashed `/assets/*`, and no
+caching for `index.html`. `public/robots.txt` and the headers also tell search engines
+not to index the console.
+
+When real API calls are added, widen `connect-src` in `public/_headers` to the API
+origins (accounts, Sentiness, Surfacia) and nothing more.
+
+Cloudflare Pages instead of Workers: set the output directory to `dist`, and add a
+`public/_redirects` file containing `/* /index.html 200`. Do not use both that file and
+`not_found_handling`.
+
 ## Routes
 
 | Path | Page |
@@ -36,7 +65,8 @@ npm run build      # output in dist/
 unified_ui/
 ├── index.html
 ├── package.json, tsconfig.json, vite.config.ts
-├── public/                      favicon
+├── wrangler.jsonc               Cloudflare config (static assets, SPA fallback)
+├── public/                      favicon, _headers (security + cache), robots.txt
 └── src/
     ├── main.tsx                 entry (router, styles)
     ├── App.tsx                  route table

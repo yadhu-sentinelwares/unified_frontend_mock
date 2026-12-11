@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sentinelwares-unified-ui",
+  "compatibility_date": "2026-12-01",
+  // Static site: no Worker code. Cloudflare serves ./dist and, for any path that is not a
+  // file, returns index.html so client-side routes like /surfacia/findings/chains work on reload.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
