@@ -33,6 +33,9 @@ npm run cf:preview          # build and run it locally the way Cloudflare serves
 npm run deploy              # build and publish to your Cloudflare account
 ```
 
+`wrangler.jsonc` also has a `build` step (`npm run build`), so the deploy works even if
+the dashboard build command is only `npm install`.
+
 Or connect the Git repository in the Cloudflare dashboard (Workers Builds):
 build command `npm run build`, deploy command `npx wrangler deploy`, Node 22
 (`.node-version`).
