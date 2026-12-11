@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { isClientApi } from "../config/clientApi";
+import { products } from "./index";
+
+const items = products.flatMap((p) => p.sections.flatMap((s) => s.items.map((i) => ({ p, s, i }))));
+
+describe("client console navigation", () => {
+  it("lists only client-scoped endpoints (no staff, admin or platform routes)", () => {
+    const bad = items.flatMap(({ p, i }) => i.ep.filter((e) => !isClientApi(e)).map((e) => `${p.id}/${i.id}: ${e}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("flags staff endpoints when they do appear", () => {
+    for (const e of ["GET /v1/staff/orgs", "POST /api/e2e/scan", "PUT /api/orgs/{org}/limits", "GET /admin/config", "POST /mcp"]) {
+      expect(isClientApi(e), e).toBe(false);
+    }
+  });
+
+  it("keeps sidebar items in priority order (P1 before P2 before P3)", () => {
+    for (const p of products) {
+      for (const s of p.sections) {
+        const ps = s.items.map((i) => i.p);
+        expect(ps, `${p.id}/${s.id}`).toEqual([...ps].sort());
+      }
+    }
+  });
+
+  it("has unique section and item ids, and every item lists at least one endpoint", () => {
+    for (const p of products) {
+      const secIds = p.sections.map((s) => s.id);
+      expect(new Set(secIds).size).toBe(secIds.length);
+      for (const s of p.sections) {
+        const ids = s.items.map((i) => i.id);
+        expect(new Set(ids).size, `${p.id}/${s.id}`).toBe(ids.length);
+        for (const i of s.items) expect(i.ep.length, `${p.id}/${s.id}/${i.id}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("makes no network calls from the source (design mock)", () => {
+    const files = import.meta.glob(["/src/**/*.ts", "/src/**/*.tsx", "!/src/**/*.test.ts"], {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }) as Record<string, string>;
+    const offenders = Object.entries(files)
+      .filter(([, code]) => /\bfetch\(|XMLHttpRequest|new WebSocket\(|EventSource|sendBeacon/.test(code))
+      .map(([file]) => file);
+    expect(Object.keys(files).length).toBeGreaterThan(20);
+    expect(offenders).toEqual([]);
+  });
+});

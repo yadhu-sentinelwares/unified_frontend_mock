@@ -1,0 +1,18 @@
+.side { width: 286px; flex: none; overflow: auto; padding: 18px 12px; background: var(--sidebg); border-right: 1px solid var(--line); }
+.side .sh { display: flex; gap: 10px; align-items: center; margin: 0 6px 4px; }
+.side .sh i {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand2)); box-shadow: 0 6px 14px rgba(59, 108, 246, 0.3);
+}
+.side h3 { margin: 0; font-size: 16px; }
+.side .why { margin: 6px 8px 14px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; margin-bottom: 2px;
+  border-radius: 10px; color: var(--ink); position: relative; transition: background 0.14s, transform 0.14s;
+}
+.item:hover { background: var(--hover); transform: translateX(2px); }
+.item.on { background: linear-gradient(90deg, var(--brand-soft), transparent); color: var(--brand); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand); }
+.item .no { width: 16px; text-align: right; font-size: 11px; color: var(--muted); }
+.item .lbl { flex: 1; }
+.legend { margin: 18px 6px 0; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
+.legend div { margin: 4px 0; display: flex; gap: 8px; align-items: center; }

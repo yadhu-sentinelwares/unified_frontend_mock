@@ -1,0 +1,23 @@
+.fab {
+  position: fixed; right: 22px; bottom: 22px; z-index: 20; display: flex; gap: 8px; align-items: center;
+  border: 0; border-radius: 30px; padding: 13px 20px; color: #fff; font-weight: 700;
+  background: linear-gradient(135deg, #0e2b52, #1d4fd8); box-shadow: 0 14px 34px rgba(29, 79, 216, 0.45);
+  transition: transform 0.15s;
+}
+.fab:hover { transform: translateY(-2px) scale(1.02); }
+.chat {
+  position: fixed; right: 22px; bottom: 78px; z-index: 25; width: 360px; height: 470px; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); animation: pop 0.18s ease-out;
+}
+.chat header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; color: #fff; background: linear-gradient(120deg, #0e2b52, #1d4fd8); }
+.chat header small { display: block; color: #a9bbd0; }
+.chat .chat-x { padding: 2px 9px; background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+.chat .msgs { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--surface2); }
+.m { max-width: 85%; padding: 8px 11px; border-radius: 12px; font-size: 13px; }
+.m.u { align-self: flex-end; color: #fff; background: linear-gradient(135deg, var(--brand), #5f86ff); }
+.m.a { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 10px; background: var(--surface2); }
+.chips span { font-size: 12px; padding: 3px 10px; border-radius: 14px; cursor: pointer; background: var(--card); border: 1px solid var(--line); transition: all 0.12s; }
+.chips span:hover { border-color: var(--brand); color: var(--brand); }
+.chat .in { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+.chat .in div { flex: 1; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--fld); }

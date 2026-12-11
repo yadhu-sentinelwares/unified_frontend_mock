@@ -1,0 +1,43 @@
+/* Design tokens: colors, shadows, radius. Dark mode overrides the same names. */
+:root {
+  --bg: #eef2f8;
+  --card: #ffffff;
+  --ink: #142033;
+  --muted: #64748b;
+  --line: #e4e9f1;
+  --brand: #3b6cf6;
+  --brand2: #12b3a8;
+  --brand-soft: #eaf0ff;
+  --surface2: #f7f9fc;
+  --hover: #f3f6fb;
+  --sidebg: #ffffff;
+  --barbg: #ffffff;
+  --fld: #ffffff;
+  --shadow: 0 1px 2px rgba(15, 35, 70, 0.05), 0 6px 20px rgba(15, 35, 70, 0.06);
+  --shadow-lg: 0 18px 50px rgba(15, 35, 70, 0.18);
+  --radius: 14px;
+
+  --crit: #c62828;
+  --high: #ef6c00;
+  --med: #f9a825;
+  --low: #2e7d32;
+  --info: #546e7a;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --card: #121b2d;
+  --ink: #e6edf7;
+  --muted: #8fa0b8;
+  --line: #1f2b42;
+  --brand: #6b93ff;
+  --brand2: #3dd6c6;
+  --brand-soft: #17264a;
+  --surface2: #0f1829;
+  --hover: #16213a;
+  --sidebg: #0f1829;
+  --barbg: #0f1829;
+  --fld: #0f1829;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.55);
+}

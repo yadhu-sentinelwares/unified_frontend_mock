@@ -1,0 +1,19 @@
+.secbar {
+  height: 52px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 14px; overflow-x: auto;
+  background: var(--barbg); border-bottom: 1px solid var(--line);
+}
+.seclabel { color: var(--muted); font-weight: 600; letter-spacing: 0.08em; font-size: 10.5px; text-transform: uppercase; padding-right: 10px; white-space: nowrap; }
+.stab {
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 10px; border-radius: 10px;
+  color: var(--muted); font-weight: 600; white-space: nowrap; transition: all 0.16s;
+}
+.stab:hover { background: var(--hover); color: var(--ink); }
+.stab.on { background: linear-gradient(135deg, var(--brand-soft), transparent); color: var(--brand); box-shadow: inset 0 0 0 1px rgba(59, 108, 246, 0.28); }
+.stab .rank { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--hover); color: var(--muted); }
+.stab.on .rank { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; }
+.stab .n { background: var(--hover); border-radius: 9px; padding: 0 6px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.viewbtn {
+  display: flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 10px; font-weight: 600; white-space: nowrap;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); transition: all 0.15s;
+}
+.viewbtn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }

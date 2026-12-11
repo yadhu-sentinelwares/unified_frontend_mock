@@ -1,0 +1,14 @@
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; box-shadow: var(--shadow); }
+.stats b { display: block; font-size: 22px; }
+.stats span { font-size: 12px; color: var(--muted); }
+.mapgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.mcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; transition: transform 0.15s; }
+.mcard:hover { transform: translateY(-3px); }
+.mcard h4 { margin: 0 0 2px; font-size: 14px; display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.mcard h4 .rank { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand2)); box-shadow: 0 4px 10px rgba(59, 108, 246, 0.3); }
+.mcard p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.mcard ol { margin: 0; padding: 0; list-style: none; }
+.mcard li { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.mcard li .no { width: 16px; color: var(--muted); }
+.mcard li .c { margin-left: auto; color: var(--muted); font-size: 11px; }
