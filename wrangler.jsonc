@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "sentinelwares-unified-ui",
+  "name": "unified-frontend-mock",
   "compatibility_date": "2026-12-01",
   // Build the site first, so `wrangler deploy` works even when the Cloudflare build
   // command only runs `npm install`.
