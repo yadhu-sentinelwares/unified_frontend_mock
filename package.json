@@ -5,6 +5,7 @@
   "description": "Sentinelwares unified client console (design mock, no API calls)",
   "type": "module",
   "scripts": {
+    "postinstall": "npm run build",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
