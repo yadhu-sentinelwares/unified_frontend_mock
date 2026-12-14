@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isClientApi } from "../config/clientApi";
+import { destination, kpiDestination } from "../lib/nav";
 import { products } from "./index";
 
 const items = products.flatMap((p) => p.sections.flatMap((s) => s.items.map((i) => ({ p, s, i }))));
@@ -48,5 +49,17 @@ describe("client console navigation", () => {
       .map(([file]) => file);
     expect(Object.keys(files).length).toBeGreaterThan(20);
     expect(offenders).toEqual([]);
+  });
+
+  it("links chart marks and cards only when the target page has matching rows", () => {
+    const [sentiness, surfacia] = products;
+    // Pages and rows that exist
+    expect(destination(sentiness, "findings", "all", { filters: { Severity: "Critical" } })).toBe("/sentiness/findings/all?Severity=Critical");
+    expect(destination(surfacia, "findings", "all", { needle: "dev.example.com" })).toBe("/surfacia/findings/all?q=dev.example.com");
+    expect(kpiDestination(sentiness, "Scans this month")).toBe("/sentiness/scans/all");
+    // Nothing to open: unknown page, no matching row, or a KPI with no detail page
+    expect(destination(sentiness, "nope", "all")).toBeUndefined();
+    expect(destination(surfacia, "assets", "hosts", { needle: "shop.example.com" })).toBeUndefined();
+    expect(kpiDestination(sentiness, "Per-scan limit")).toBeUndefined();
   });
 });

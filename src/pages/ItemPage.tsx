@@ -1,4 +1,4 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import { AssetGraph } from "../components/ui/AssetGraph";
 import { ApiPanel } from "../components/ui/ApiPanel";
 import { DashboardCharts } from "../components/ui/DashboardCharts";
@@ -12,13 +12,14 @@ import { firstPagePath, getItem, getProduct, getSection } from "../lib/nav";
 
 /** One sidebar page: header, sample content for its type, and its client endpoint labels. */
 export function ItemPage() {
+  const { search } = useLocation();
   const { productId, sectionId, itemId } = useParams();
   const product = getProduct(productId);
   const section = product && getSection(product, sectionId);
   const item = section && getItem(section, itemId);
   if (!product || !section || !item) return <Navigate to="/" replace />;
 
-  const cta = /^(new|start|gen)/.test(item.id) ? "Start" : item.form ? "Save changes" : "Refresh";
+  const cta = /^(new|start|gen)/.test(item.id) ? "Start" : undefined;
 
   return (
     <>
@@ -28,23 +29,20 @@ export function ItemPage() {
         desc={item.desc}
         priority={item.p}
         actions={
-          <>
-            <button className="btn sec" type="button">
-              Export
-            </button>
-            <button className="btn" type="button">
+          cta ? (
+            <button className="btn cta" type="button" disabled title="Not connected in this design mock">
               {cta}
             </button>
-          </>
+          ) : undefined
         }
       />
-      {item.kpi && <KpiRow items={item.kpi} />}
+      {item.kpi && <KpiRow items={item.kpi} product={product} />}
       {item.chart && <DashboardCharts product={product} item={item} />}
       {item.chart && <NeedsAttention product={product} />}
-      {item.graph && <AssetGraph graph={item.graph} />}
+      {item.graph && <AssetGraph graph={item.graph} product={product} />}
       {item.progress && <ProgressList items={item.progress} />}
       {item.form && <FormMock fields={item.form} />}
-      {item.table && <DataTable table={item.table} filters={item.filters} />}
+      {item.table && <DataTable key={search} table={item.table} filters={item.filters} />}
       <ApiPanel endpoints={item.ep} p={item.p} />
     </>
   );

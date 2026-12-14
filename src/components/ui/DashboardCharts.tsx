@@ -1,5 +1,7 @@
 import { ChartFrame, PostureGauge, SeverityBreakdown, WEEKDAYS } from "./Charts";
 import { Legend, LineArea, SEVERITY_SERIES, StackedBars, StackedColumns, type BarRow, type StackRow } from "./Plots";
+import { Link } from "react-router-dom";
+import { destination } from "../../lib/nav";
 import type { NavItem, Product } from "../../types/nav";
 
 const SEV = ["Critical", "High", "Medium", "Low"];
@@ -18,7 +20,7 @@ function riskRows(product: Product): BarRow[] {
     v[r[sev]] = (v[r[sev]] ?? 0) + 1;
     by.set(r[where], v);
   }
-  return [...by].map(([label, values]) => ({ key: label, label, values }));
+  return [...by].map(([label, values]) => ({ key: label, label, values, to: destination(product, "findings", "all", { needle: label }) }));
 }
 
 /**
@@ -42,11 +44,12 @@ export function DashboardCharts({ product, item }: { product: Product; item: Nav
         <ChartFrame
           title={item.chartTitle ?? "Trend"}
           meta={`latest ${values[values.length - 1]}`}
-          table={{ head: ["Day", "Value"], rows: values.map((v, i) => [WEEKDAYS[i] ?? i + 1, v]) }}
+          table={{ head: ["Scan", "Value"], rows: values.map((v, i) => [`Scan ${i + 1}`, v]) }}
         >
           <LineArea
+            to={destination(product, "scans", "all")}
             name={item.chartTitle ?? "Trend"}
-            points={values.map((v, i) => ({ key: String(i), label: WEEKDAYS[i] ?? String(i + 1), short: WEEKDAYS[i] ?? String(i + 1), value: v }))}
+            points={values.map((v, i) => ({ key: String(i), label: `Scan ${i + 1}`, short: String(i + 1), value: v }))}
           />
         </ChartFrame>
         <div className="stack">
@@ -55,8 +58,11 @@ export function DashboardCharts({ product, item }: { product: Product; item: Nav
             <PostureGauge parts={product.severity} />
           </div>
           <div className="card">
+            <div className="cardhead">
             <h4>Open findings by severity</h4>
-            <SeverityBreakdown parts={product.severity} />
+            {destination(product, "findings", "all") && <Link className="cardlink" to={destination(product, "findings", "all")!}>View findings</Link>}
+          </div>
+            <SeverityBreakdown parts={product.severity} linkFor={(l) => destination(product, "findings", "all", { filters: { Severity: l } })} />
           </div>
         </div>
       </div>
@@ -73,6 +79,8 @@ export function DashboardCharts({ product, item }: { product: Product; item: Nav
         {bars.length > 0 && (
           <ChartFrame
             title="Open findings by target"
+          to={destination(product, "findings", "all")}
+          toLabel="View findings"
             meta={`${bars.length} with open findings`}
             table={{ head: ["Target", ...SEV], rows: bars.map((b) => [b.label, ...SEV.map((s) => b.values[s] ?? 0)]) }}
           >

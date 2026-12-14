@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { destination } from "../../lib/nav";
 import { SeverityPill } from "./Badges";
-import type { GraphData, GraphKind, GraphNode } from "../../types/nav";
+import type { GraphData, GraphKind, GraphNode, Product } from "../../types/nav";
 
 const KIND: Record<GraphKind, string> = { domain: "Domain", host: "Host", service: "Service or route", finding: "Finding", data: "Data at risk" };
 const COL = 220, ROW = 66, NW = 168, NH = 40, PAD = 16;
@@ -10,7 +12,15 @@ const riskVar = (r?: string) => (r ? `var(--${{ Critical: "crit", High: "high", 
  * Connected map of assets and findings, left to right. Hover or focus a node for its context and
  * its direct neighbours; "Attack path" highlights the chain an attacker would follow. Sample data.
  */
-export function AssetGraph({ graph }: { graph: GraphData }) {
+export function AssetGraph({ graph, product }: { graph: GraphData; product: Product }) {
+  const navigate = useNavigate();
+  /** The page that lists this node, or undefined when no row matches it (then the node is not a link). */
+  const go = (n: GraphNode): string | undefined => {
+    if (n.kind === "finding" || n.kind === "service") return destination(product, "findings", "all", { needle: n.label });
+    if (n.kind === "host" || n.kind === "domain")
+      return destination(product, "assets", "hosts", { needle: n.label }) ?? destination(product, "assets", "assets", { needle: n.label });
+    return undefined;
+  };
   const { nodes, edges, path } = graph;
   const [active, setActive] = useState<string | null>(null);
   const [showPath, setShowPath] = useState(!!path);
@@ -39,7 +49,7 @@ export function AssetGraph({ graph }: { graph: GraphData }) {
   return (
     <div className="card graphcard">
       <div className="ghead">
-        <h4>Connected map</h4>
+        <h4>Connected map <span className="meta">Sample data, from the tables on this page</span></h4>
         <div className="glegend">
           {(["Critical", "High", "Medium", "Low"] as const).map((r) => (
             <span key={r}><i style={{ background: riskVar(r) }} />{r}</span>
@@ -83,15 +93,17 @@ export function AssetGraph({ graph }: { graph: GraphData }) {
               return (
                 <g
                   key={n.id}
-                  className={`gnode${dim ? " dim" : ""}${active === n.id ? " sel" : ""}${pathSet.has(n.id) ? " onp" : ""}`}
+                  className={`gnode${go(n) ? " go" : ""}${dim ? " dim" : ""}${active === n.id ? " sel" : ""}${pathSet.has(n.id) ? " onp" : ""}`}
                   transform={`translate(${x},${y})`}
                   tabIndex={0}
-                  role="button"
+                  role={go(n) ? "link" : "img"}
                   aria-label={`${KIND[n.kind]}: ${n.label}${n.risk ? `, ${n.risk}` : ""}`}
                   onMouseEnter={() => setActive(n.id)}
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(n.id)}
                   onBlur={() => setActive(null)}
+                  onClick={() => go(n) && navigate(go(n)!)}
+                  onKeyDown={(e) => e.key === "Enter" && go(n) && navigate(go(n)!)}
                 >
                   <rect width={NW} height={NH} rx={8} className="nbox" />
                   <rect width={5} height={NH} rx={2} fill={riskVar(n.risk)} />
@@ -111,6 +123,7 @@ export function AssetGraph({ graph }: { graph: GraphData }) {
               <h5>{shown.label}</h5>
               {shown.risk && <SeverityPill level={shown.risk} />}
               <p>{shown.note}</p>
+              {go(shown) && <Link className="nodelink" to={go(shown)!}>Open details</Link>}
               <small>Connected to {near.size - 1}</small>
             </>
           ) : showPath && path ? (

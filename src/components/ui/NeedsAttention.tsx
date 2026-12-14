@@ -27,7 +27,7 @@ export function NeedsAttention({ product }: { product: Product }) {
   return (
     <div className="grid2 attn">
       <div className="card">
-        <h4>Fix first: open findings by severity</h4>
+        <div className="cardhead"><h4>Fix first: open findings by severity</h4></div>
         <ul className="urgent">
           {urgent.map((r) => (
             <li key={r[name]}>
@@ -42,7 +42,7 @@ export function NeedsAttention({ product }: { product: Product }) {
       </div>
       {chains && (
         <div className="card">
-          <h4>Attack chains: fix one point, break the chain</h4>
+          <div className="cardhead"><h4>Attack chains: fix one point, break the chain</h4></div>
           <ul className="urgent">
             {chains.rows.map((r) => (
               <li key={r[0]} className="chain">

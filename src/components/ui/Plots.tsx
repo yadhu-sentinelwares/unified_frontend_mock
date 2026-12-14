@@ -5,6 +5,7 @@
  * tooltip on every mark. No chart library. Wrap each in ChartFrame so it also has a table view.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 export interface Series {
   key: string;
@@ -179,10 +180,13 @@ export interface BarRow {
   key: string;
   label: string;
   values: Record<string, number>;
+  /** Page with this row's detail. Absent: the row is not clickable. */
+  to?: string;
 }
 
 /** One horizontal bar per row, split by series; the total sits at the bar's end. */
 export function StackedBars({ rows, series }: { rows: BarRow[]; series: Series[] }) {
+  const navigate = useNavigate();
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const labelW = Math.min(180, Math.max(90, width * 0.34));
@@ -220,7 +224,14 @@ export function StackedBars({ rows, series }: { rows: BarRow[]; series: Series[]
                   );
                 })}
                 <text x={x + 6} y={y + barH - 3} className="pval">{totals[i]}</text>
-                <rect x={0} y={i * rowH} width={width} height={rowH} fill="transparent" onMouseEnter={() => setHover(i)} />
+                <rect
+                  x={0} y={i * rowH} width={width} height={rowH} fill="transparent"
+                  className={r.to ? "plink" : undefined}
+                  role={r.to ? "link" : undefined} tabIndex={r.to ? 0 : undefined} aria-label={r.to ? `Open details for ${r.label}` : undefined}
+                  onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}
+                  onClick={r.to ? () => navigate(r.to!) : undefined}
+                  onKeyDown={r.to ? (e) => e.key === "Enter" && navigate(r.to!) : undefined}
+                />
               </g>
             );
           })}
@@ -232,6 +243,7 @@ export function StackedBars({ rows, series }: { rows: BarRow[]; series: Series[]
           {series.filter((s) => h.values[s.key]).map((s) => (
             <TipRow key={s.key} color={s.color} label={s.label} value={h.values[s.key]} />
           ))}
+          {h.to && <div className="tipsub">Click to open the findings</div>}
         </Tooltip>
       )}
     </div>
@@ -249,7 +261,8 @@ export interface LinePoint {
 }
 
 /** One series over time: 2px line, 10% area wash, crosshair tooltip, end marker. */
-export function LineArea({ points, name, height = 190 }: { points: LinePoint[]; name: string; height?: number }) {
+export function LineArea({ points, name, height = 190, to }: { points: LinePoint[]; name: string; height?: number; to?: string }) {
+  const navigate = useNavigate();
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const color = "var(--accent)";
@@ -294,7 +307,10 @@ export function LineArea({ points, name, height = 190 }: { points: LinePoint[]; 
               <circle cx={x(hover)} cy={y(h.value)} r={4.5} fill={color} className="pring" />
             </>
           )}
-          <rect x={padL} y={padT} width={plotW} height={plotH} fill="transparent" onMouseMove={onMove} />
+          <rect
+            x={padL} y={padT} width={plotW} height={plotH} fill="transparent" onMouseMove={onMove}
+            className={to ? "plink" : undefined} onClick={to ? () => navigate(to) : undefined}
+          />
         </svg>
       )}
       {h && hover != null && (
@@ -302,6 +318,7 @@ export function LineArea({ points, name, height = 190 }: { points: LinePoint[]; 
           <div className="tiphead">{h.label}</div>
           <TipRow color={color} label={name} value={h.value.toLocaleString()} />
           {h.sub && <div className="tipsub">{h.sub}</div>}
+          {to && <div className="tipsub">Click to open the list</div>}
         </Tooltip>
       )}
     </div>
@@ -310,15 +327,20 @@ export function LineArea({ points, name, height = 190 }: { points: LinePoint[]; 
 
 // ------------------------------------------------------------- part-to-whole
 
-/** One horizontal bar split into parts with 2px gaps. */
-export function PartsBar({ parts }: { parts: (Series & { value: number })[] }) {
+/** One horizontal bar split into parts with 2px gaps. A part with `to` is a link. */
+export function PartsBar({ parts }: { parts: (Series & { value: number; to?: string })[] }) {
   const sum = parts.reduce((a, p) => a + p.value, 0);
   const shown = parts.filter((p) => p.value > 0);
   return (
     <div className="partsbar" role="img" aria-label={shown.map((p) => `${p.label} ${p.value}`).join(", ")}>
-      {shown.map((p) => (
-        <div key={p.key} title={`${p.label}: ${p.value}`} style={{ width: `${(p.value / Math.max(1, sum)) * 100}%`, background: p.color }} />
-      ))}
+      {shown.map((p) => {
+        const style = { width: `${(p.value / Math.max(1, sum)) * 100}%`, background: p.color };
+        return p.to ? (
+          <Link key={p.key} to={p.to} title={`${p.label}: ${p.value}. Click to open`} style={style} aria-label={`Open ${p.label} findings`} />
+        ) : (
+          <div key={p.key} title={`${p.label}: ${p.value}`} style={style} />
+        );
+      })}
     </div>
   );
 }

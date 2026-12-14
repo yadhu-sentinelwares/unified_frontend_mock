@@ -66,6 +66,14 @@ describe("pages render", () => {
     }
   });
 
+  it("renders the assistant as its own page at /chatbot, without a product sidebar", () => {
+    const html = render("/chatbot");
+    expect(html).toContain("Ask Surfacia");
+    expect(html).toContain("Which findings should I fix first?");
+    expect(html).not.toContain("Page not found");
+    expect(html).not.toContain('class="side');
+  });
+
   it("sends a product root or a section to its first page", () => {
     expect(firstPagePath("sentiness")).toBe("/sentiness/home/overview");
     expect(firstPagePath("surfacia", "findings")).toBe("/surfacia/findings/all");

@@ -54,17 +54,17 @@ export function TopBar({ theme, onToggleTheme, onMenu, menuOpen, onSearch }: Pro
       </button>
 
       <div className="tools">
-        <button className="chip credits" type="button" title="Credits (from the accounts wallet)">
+        <span className="chip credits" title="Credit balance">
           <span className="dot" />
           {sampleUser.credits}
-        </button>
+        </span>
         <button className="iconbtn" type="button" onClick={onToggleTheme} title="Switch light and dark" aria-label="Switch light and dark">
           <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
         </button>
-        <button className="iconbtn bell" type="button" title="Notifications" aria-label={`${sampleUser.unread} notifications`}>
+        <span className="iconbtn bell" role="img" aria-label={`${sampleUser.unread} unread notifications`} title="Unread notifications">
           <Icon name="bell" size={17} />
           <b>{sampleUser.unread}</b>
-        </button>
+        </span>
         <AccountMenu />
       </div>
     </header>

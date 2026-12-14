@@ -61,6 +61,7 @@ Cloudflare Pages instead of Workers: set the output directory to `dist`, and add
 | `/:product/:section` | first page of the section |
 | `/:product/:section/:item` | a sidebar page, e.g. `/surfacia/findings/chains` |
 | `/map/:product` | priority map: all sections and items, what is shared, what is left out |
+| `/chatbot` | the assistant (Ask Surfacia) as a full page, shared by every product |
 
 ## Folder structure
 
@@ -89,7 +90,7 @@ unified_ui/
     │   ├── chat/                ChatWidget (shared assistant)
     │   └── ui/                  Icon, Badges, Hero, KpiCard, Charts, DataTable, Progress, FormMock, ApiPanel, Sparkline
     ├── pages/                   ItemPage (+ redirects), PriorityMapPage, NotFound
-    ├── styles/                  tokens (light/dark), base, topbar, secbar, sidebar, content, components, chat, map
+    ├── styles/                  tokens (light/dark), base, topbar, sidebar, content, components, chat, map
     └── App.test.tsx             every page renders; section order; redirects
 ```
 
