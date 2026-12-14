@@ -107,3 +107,17 @@ Add a `src/api/` folder with one client per product and replace the sample
 `table`, `kpi`, `chart` fields per item with calls to the endpoints in `ep`.
 Keep the rule: only client-scoped endpoints, with the signed-in person's own token
 from the accounts service.
+
+## Connecting Surfacia to its backend
+
+Surfacia (only) can read from the asm-tool backend. Sentiness always shows its sample data.
+
+1. Copy `.env.example` to `.env.local` and set `VITE_API_URL` (e.g. `http://localhost:8000`). Unset = sample data, no network.
+2. Sign in on the Sentinelwares site, which opens this app with `#sw_token=…`; the token is kept for the tab only. For a local backend with `DEV_AUTH_BYPASS=true` no token is needed.
+3. The backend must allow this app's origin (`CORS_ALLOW_ORIGINS`; development allows all). A deployed build also needs the API address in the CSP `connect-src` in `public/_headers`.
+
+All requests go through `src/api/client.ts`; `src/api/surfacia.ts` maps each page to its endpoints.
+
+
+
+

@@ -74,10 +74,20 @@ describe("pages render", () => {
     expect(html).not.toContain('class="side');
   });
 
+  it("shows progress for management and the fix list for developers, with no severity charts or invented score", () => {
+    for (const path of ["/sentiness/home/overview", "/surfacia/home/dash"]) {
+      const html = render(path);
+      expect(html, path).toContain("Remediation progress");
+      expect(html).toContain("Fix first");
+      expect(html).not.toContain("<h4>Open findings by severity</h4>");
+      expect(html).not.toContain("<h3>Open findings by severity</h3>");
+      expect(html).not.toContain("Security posture");
+    }
+  });
+
   it("labels the figures that are illustrative rather than measured", () => {
     const html = render("/sentiness/home/overview");
     expect(html).toContain("illustrative");
-    expect(html).toContain("sample score");
   });
 
   it("sends a product root or a section to its first page", () => {

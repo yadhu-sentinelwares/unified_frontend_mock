@@ -20,7 +20,7 @@ export function NeedsAttention({ product }: { product: Product }) {
   const sev = col("Severity"), name = col("Finding"), status = col("Status");
   const where = all.cols.findIndex((c) => c === "Target" || c === "Asset");
   const urgent = all.rows
-    .filter((r) => r[status] !== "Fixed")
+    .filter((r) => r[status] !== "Fixed" && r[status] !== "Ignored")
     .sort((a, b) => RANK[a[sev]] - RANK[b[sev]])
     .slice(0, 4);
 

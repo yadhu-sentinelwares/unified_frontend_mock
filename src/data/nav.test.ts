@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isClientApi } from "../config/clientApi";
 import { destination, kpiDestination } from "../lib/nav";
 import { products } from "./index";
+import { surfacia } from "./surfacia";
 
 const items = products.flatMap((p) => p.sections.flatMap((s) => s.items.map((i) => ({ p, s, i }))));
 
@@ -38,7 +39,7 @@ describe("client console navigation", () => {
     }
   });
 
-  it("makes no network calls from the source (design mock)", () => {
+  it("makes network calls only from the one API client file", () => {
     const files = import.meta.glob(["/src/**/*.ts", "/src/**/*.tsx", "!/src/**/*.test.ts"], {
       query: "?raw",
       import: "default",
@@ -46,7 +47,8 @@ describe("client console navigation", () => {
     }) as Record<string, string>;
     const offenders = Object.entries(files)
       .filter(([, code]) => /\bfetch\(|XMLHttpRequest|new WebSocket\(|EventSource|sendBeacon/.test(code))
-      .map(([file]) => file);
+      .map(([file]) => file)
+      .filter((file) => file !== "/src/api/client.ts");
     expect(Object.keys(files).length).toBeGreaterThan(20);
     expect(offenders).toEqual([]);
   });
@@ -72,5 +74,16 @@ describe("client console navigation", () => {
         expect(table!.rows.some((r) => r[col] === detail.about), `${p.id}: ${detail.about}`).toBe(true);
       }
     }
+  });
+
+  it("keeps Sentiness off the API layer", () => {
+    const files = import.meta.glob(["/src/data/sentiness.ts", "/src/data/index.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    for (const [file, code] of Object.entries(files)) expect(code, file).not.toMatch(/from\s+["'][^"']*\/api\//);
+  });
+
+  it("has a backend loader only for pages that exist in Surfacia", async () => {
+    const { loaders } = await import("../api/surfacia");
+    const keys = new Set(surfacia.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`)));
+    for (const k of Object.keys(loaders)) expect(keys.has(k), k).toBe(true);
   });
 });

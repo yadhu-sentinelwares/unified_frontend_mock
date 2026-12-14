@@ -162,25 +162,6 @@
 /* Chart styles restored (gauge, severity list, KPI mini-graphs) */
 .kpi .kb { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .kpi .spark { width: 72px; height: 26px; flex: none; }
-.stack { display: grid; gap: 16px; align-content: start; }
-.donutwrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.donut { width: 104px; height: 104px; flex: none; }
-.donut text { fill: var(--ink); }
-.donut .donut-sub { fill: var(--muted); }
-.donut .track { stroke: var(--hover); }
-.dleg { flex: 1; min-width: 140px; }
-.dleg div { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 5px 0; }
-.dleg i { width: 9px; height: 9px; border-radius: 3px; }
-.dleg b { margin-left: auto; font-variant-numeric: tabular-nums; }
-.dleg span { width: 34px; text-align: right; color: var(--muted); font-size: 12px; }
-.posture { display: flex; align-items: center; gap: 16px; }
-.posture b { font-size: 18px; }
-.posture p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
-.drivers { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
-.drivers small { color: var(--muted); font-weight: 600; font-size: 11.5px; }
-.drivers div { display: grid; grid-template-columns: 62px 1fr 34px; align-items: center; gap: 10px; font-size: 12.5px; }
-.drivers b { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-.grid2 .stack .card { margin: 0; }
 
 /* Clickable chart marks and cards: a pointer only where there is a page to open */
 .plink { cursor: pointer; }

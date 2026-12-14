@@ -89,5 +89,4 @@ tbody tr:hover .actcol .btn, tbody tr:focus-visible .actcol .btn, tbody tr.sel .
 .errpanel h2 { margin: 0; font-size: 18px; }
 .errpanel p { margin: 0; color: var(--muted); }
 .errpanel .row { display: flex; gap: 8px; margin-top: 8px; }
-.tag { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 10.5px; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .kpinote { margin: -6px 0 14px; font-size: 11.5px; color: var(--muted); text-align: right; }

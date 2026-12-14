@@ -50,13 +50,6 @@ export function niceTicks(max: number, count = 4): number[] {
 
 const fmtTick = (v: number) => (v >= 10_000 ? `${Math.round(v / 1000)}K` : Math.round(v).toLocaleString());
 
-/** Column path: square at the baseline, `r` rounded corners on top. */
-function colPath(x: number, y: number, w: number, h: number, r: number): string {
-  if (h <= 0) return "";
-  const rr = Math.min(r, w / 2, h);
-  return `M${x},${y + h} V${y + rr} Q${x},${y} ${x + rr},${y} H${x + w - rr} Q${x + w},${y} ${x + w},${y + rr} V${y + h} Z`;
-}
-
 /** Horizontal bar path: square at the left baseline, rounded at the right end. */
 function barPath(x: number, y: number, w: number, h: number, r: number): string {
   if (w <= 0) return "";
@@ -96,82 +89,6 @@ function TipRow({ color, label, value }: { color?: string; label: string; value:
       {color && <i style={{ background: color }} aria-hidden="true" />}
       <span>{label}</span>
       <b>{value}</b>
-    </div>
-  );
-}
-
-// ------------------------------------------------------------ stacked columns
-
-export interface StackRow {
-  key: string;
-  label: string;
-  short: string;
-  values: Record<string, number>;
-}
-
-/** Columns over time, each split by series (stacked bottom-up in series order). */
-export function StackedColumns({ rows, series, height = 190 }: { rows: StackRow[]; series: Series[]; height?: number }) {
-  const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
-  const padL = 34, padB = 20, padT = 6;
-  const plotW = Math.max(0, width - padL);
-  const plotH = height - padB - padT;
-  const totals = rows.map((r) => series.reduce((a, s) => a + (r.values[s.key] ?? 0), 0));
-  const ticks = niceTicks(Math.max(...totals, 0));
-  const top = ticks[ticks.length - 1] || 1;
-  const band = rows.length ? plotW / rows.length : 0;
-  const colW = Math.max(2, Math.min(24, band * 0.62));
-  const y = (v: number) => padT + plotH - (v / top) * plotH;
-  const labelEvery = Math.max(1, Math.ceil(rows.length / Math.max(1, Math.floor(plotW / 56))));
-  const h = hover != null ? rows[hover] : null;
-
-  return (
-    <div ref={ref} className="pchart" onMouseLeave={() => setHover(null)}>
-      {width === 0 && <div className="skel" style={{ height }} aria-hidden="true" />}
-      {width === 0 && <div className="skel" style={{ height }} aria-hidden="true" />}
-      {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label="Stacked column chart">
-          {ticks.map((t) => (
-            <g key={t}>
-              <line x1={padL} x2={width} y1={y(t)} y2={y(t)} className="pgrid" />
-              <text x={padL - 6} y={y(t) + 3.5} textAnchor="end" className="ptick">{fmtTick(t)}</text>
-            </g>
-          ))}
-          {rows.map((r, i) => {
-            const x = padL + i * band + (band - colW) / 2;
-            let acc = 0;
-            const segs = series.filter((s) => (r.values[s.key] ?? 0) > 0);
-            return (
-              <g key={r.key} opacity={hover == null || hover === i ? 1 : 0.45}>
-                {segs.map((s, si) => {
-                  const v = r.values[s.key];
-                  const y0 = y(acc), y1 = y(acc + v);
-                  acc += v;
-                  const hgt = Math.max(0, y0 - y1 - (si > 0 ? 2 : 0));
-                  return si === segs.length - 1 ? (
-                    <path key={s.key} d={colPath(x, y1, colW, hgt, 4)} fill={s.color} />
-                  ) : (
-                    <rect key={s.key} x={x} y={y1} width={colW} height={hgt} fill={s.color} />
-                  );
-                })}
-                <rect x={padL + i * band} y={padT} width={band} height={plotH} fill="transparent" onMouseEnter={() => setHover(i)} />
-                {i % labelEvery === 0 && (
-                  <text x={x + colW / 2} y={height - 5} textAnchor="middle" className="ptick">{r.short}</text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-      )}
-      {h && hover != null && (
-        <Tooltip x={padL + hover * band + band / 2} y={8} width={width}>
-          <div className="tiphead">{h.label}</div>
-          {series.map((s) => (
-            <TipRow key={s.key} color={s.color} label={s.label} value={h.values[s.key] ?? 0} />
-          ))}
-          <div className="tiptotal"><TipRow label="Total" value={totals[hover]} /></div>
-        </Tooltip>
-      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ function noteTone(note: string): "red" | "grn" | "" {
 }
 
 /** KPI tiles. A tile is a link when the page that holds its detail exists, and a plain tile otherwise. */
-export function KpiRow({ items, product }: { items: KpiTuple[]; product?: Product }) {
+export function KpiRow({ items, product, plain }: { items: KpiTuple[]; product?: Product; plain?: boolean }) {
   return (
     <div className="kpis">
       {items.map(([label, value, note], i) => {
@@ -27,7 +27,7 @@ export function KpiRow({ items, product }: { items: KpiTuple[]; product?: Produc
             <b>{value}</b>
             <div className="kb">
               <i className={`dl ${noteTone(note)}`}>{note}</i>
-              <Sparkline label={label} color={noteTone(note) === "red" ? "var(--crit)" : "var(--accent)"} />
+              {!plain && <Sparkline label={label} color={noteTone(note) === "red" ? "var(--crit)" : "var(--accent)"} />}
             </div>
           </>
         );

@@ -12,9 +12,9 @@ export function SeverityPill({ level }: { level: string }) {
 
 type Tone = "good" | "warn" | "bad" | "live";
 
-const GOOD = ["Fixed", "Done", "Verified", "Yes", "Active", "Ready", "Up", "OK", "Connected", "Always on", "On", "Private"];
-const WARN = ["In progress", "Queued", "Pending", "Paused", "Potential", "Partial", "Opened", "Waiting", "Requested", "To do", "Resume"];
-const BAD = ["Open", "Failed, retry", "Public", "Not filed", "Not connected", "No", "Vulnerable", "Closed", "Risk up", "New this week"];
+const GOOD = ["Fixed", "Done", "Verified", "Yes", "Active", "Ready", "Up", "OK", "Connected", "Always on", "On", "Private", "Completed"];
+const WARN = ["In progress", "Queued", "Pending", "Paused", "Potential", "Partial", "Opened", "Waiting", "Requested", "To do", "Resume", "Needs attention", "Stopped"];
+const BAD = ["Open", "Failed, retry", "Public", "Not filed", "Not connected", "No", "Vulnerable", "Closed", "Risk up", "New this week", "Failed"];
 
 function toneOf(value: string): Tone | undefined {
   if (value === "Running") return "live";

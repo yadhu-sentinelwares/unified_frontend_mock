@@ -1,17 +1,24 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { SeverityPart } from "../../types/nav";
 import { PartsBar } from "./Plots";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 /** Severity share as one stacked bar plus a legend list with counts and percentages. */
-/** `linkFor` gives the page for a severity; rows without one are plain text. */
-export function SeverityBreakdown({ parts, linkFor }: { parts: SeverityPart[]; linkFor?: (label: string) => string | undefined }) {
+/** A status and its count, with the colour it is drawn in. */
+export type StatusPart = [label: string, count: number, color: string];
+
+/**
+ * Where findings stand, as one stacked bar plus a list with counts. The big figure is the share
+ * already fixed, so progress can be read at a glance. `linkFor` gives the page for a status.
+ */
+export function RemediationProgress({ parts, linkFor }: { parts: StatusPart[]; linkFor?: (label: string) => string | undefined }) {
   const total = parts.reduce((n, p) => n + p[1], 0);
+  const fixed = parts.find((p) => p[0] === "Fixed")?.[1] ?? 0;
   return (
     <div>
-      <div className="stat-line"><b className="stat-figure">{total}</b><span>open findings</span></div>
+      <div className="stat-line">
+        <b className="stat-figure">{total ? Math.round((fixed / total) * 100) : 0}%</b>
+        <span>fixed ({fixed} of {total} listed findings)</span>
+      </div>
       <PartsBar parts={parts.map(([label, value, color]) => ({ key: label, label, value, color, to: linkFor?.(label) }))} />
       <div className="sevlist">
         {parts.map(([label, count, color]) => {
@@ -20,7 +27,7 @@ export function SeverityBreakdown({ parts, linkFor }: { parts: SeverityPart[]; l
               <i style={{ background: color }} />
               {label}
               <b>{count}</b>
-              <span>{Math.round((count / total) * 100)}%</span>
+              <span>{total ? Math.round((count / total) * 100) : 0}%</span>
             </>
           );
           const to = linkFor?.(label);
@@ -32,54 +39,6 @@ export function SeverityBreakdown({ parts, linkFor }: { parts: SeverityPart[]; l
         })}
       </div>
     </div>
-  );
-}
-
-const WEIGHT: Record<string, number> = { Critical: 6, High: 2, Medium: 0.7, Low: 0.15 };
-
-/** Weighted score out of 100 from open findings by severity. Derived from the sample counts. */
-export function postureScore(parts: SeverityPart[]): number {
-  const penalty = parts.reduce((n, [label, c]) => n + (WEIGHT[label] ?? 0) * c, 0);
-  return Math.max(0, Math.min(100, Math.round(100 - penalty)));
-}
-
-export function PostureGauge({ parts }: { parts: SeverityPart[] }) {
-  const score = postureScore(parts);
-  const R = 40;
-  const C = 2 * Math.PI * R;
-  const grade = score >= 80 ? "Good" : score >= 60 ? "Fair" : "At risk";
-  const color = score >= 80 ? "var(--good)" : score >= 60 ? "var(--warn)" : "var(--crit)";
-  const drivers = parts
-    .map(([label, c, col]) => ({ label, col, pts: Math.round((WEIGHT[label] ?? 0) * c) }))
-    .filter((d) => d.pts > 0);
-  const top = Math.max(1, ...drivers.map((d) => d.pts));
-  return (
-    <>
-    <div className="posture">
-      <svg className="donut" viewBox="0 0 100 100" role="img" aria-label={`Security posture ${score} out of 100, ${grade}`}>
-        <circle cx={50} cy={50} r={R} fill="none" className="track" strokeWidth={9} />
-        <circle
-          cx={50} cy={50} r={R} fill="none" stroke={color} strokeWidth={9} strokeLinecap="round"
-          strokeDasharray={`${(C * score) / 100} ${C}`} transform="rotate(-90 50 50)"
-        />
-        <text x={50} y={54} textAnchor="middle" fontSize={22} fontWeight={700}>{score}</text>
-      </svg>
-      <div>
-        <b style={{ color }}>{grade}</b>
-        <p>Security posture, out of 100. Critical and high findings weigh most.</p>
-      </div>
-    </div>
-    <div className="drivers" aria-label="What lowers the score">
-      <small>What lowers the score</small>
-      {drivers.map((d) => (
-        <div key={d.label}>
-          <span>{d.label}</span>
-          <div className="bar"><i style={{ width: `${(d.pts / top) * 100}%`, background: d.col }} /></div>
-          <b>&minus;{d.pts}</b>
-        </div>
-      ))}
-    </div>
-    </>
   );
 }
 
@@ -126,4 +85,3 @@ export function ChartFrame({ title, meta, table, children, to, toLabel }: {
   );
 }
 
-export const WEEKDAYS = DAYS;
