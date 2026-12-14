@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { ChatWidget } from "../chat/ChatWidget";
 import { CommandPalette } from "./CommandPalette";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { ToastProvider } from "../ui/Toast";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -60,7 +61,9 @@ export function AppShell() {
         )}
         {drawer && <div className="scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
         <main id="content" key={pathname} className={isChat ? "full" : undefined}>
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <ChatWidget />

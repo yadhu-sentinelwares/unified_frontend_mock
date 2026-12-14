@@ -62,4 +62,15 @@ describe("client console navigation", () => {
     expect(destination(surfacia, "assets", "hosts", { needle: "shop.example.com" })).toBeUndefined();
     expect(kpiDestination(sentiness, "Per-scan limit")).toBeUndefined();
   });
+
+  it("ties each finding detail page to a row that exists in that product's findings table", () => {
+    for (const p of products) {
+      const findings = p.sections.find((s) => s.id === "findings");
+      const table = findings?.items.find((i) => i.id === "all")?.table;
+      for (const detail of findings?.items.filter((i) => i.about) ?? []) {
+        const col = table!.cols.indexOf("Finding");
+        expect(table!.rows.some((r) => r[col] === detail.about), `${p.id}: ${detail.about}`).toBe(true);
+      }
+    }
+  });
 });

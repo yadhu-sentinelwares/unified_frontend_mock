@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { TableData } from "../../types/nav";
 import { Cell } from "./Badges";
@@ -9,6 +9,8 @@ interface Props {
   table: TableData;
   /** Filter labels such as "Severity: all". A label whose name matches a column becomes a working select. */
   filters?: string[];
+  /** Extra content for a row's detail panel (evidence, fix guidance). */
+  extra?: (cols: string[], row: string[]) => ReactNode;
 }
 
 const PAGE_SIZE = 8;
@@ -37,7 +39,7 @@ interface Select {
 }
 
 /** Searchable, filterable, sortable, paged table. Click a row for its detail panel. Sample data only. */
-export function DataTable({ table, filters }: Props) {
+export function DataTable({ table, filters, extra }: Props) {
   const { cols, rows } = table;
   // A chart or card can open this table already searched or filtered: ?q=text&Severity=Critical.
   const [params] = useSearchParams();
@@ -205,12 +207,12 @@ export function DataTable({ table, filters }: Props) {
         )}
       </div>
 
-      {detail !== null && <DetailPanel cols={cols} row={rows[detail]} onClose={() => setDetail(null)} />}
+      {detail !== null && <DetailPanel cols={cols} row={rows[detail]} extra={extra} onClose={() => setDetail(null)} />}
     </div>
   );
 }
 
-function DetailPanel({ cols, row, onClose }: { cols: string[]; row: string[]; onClose: () => void }) {
+function DetailPanel({ cols, row, extra, onClose }: { cols: string[]; row: string[]; extra?: Props["extra"]; onClose: () => void }) {
   const toast = useToast();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -240,6 +242,7 @@ function DetailPanel({ cols, row, onClose }: { cols: string[]; row: string[]; on
             </div>
           ))}
         </dl>
+        {extra && <div className="dextra">{extra(cols, row)}</div>}
         <footer>
           <button
             className="btn"

@@ -56,7 +56,13 @@ tbody tr:hover .actcol .btn, tbody tr:focus-visible .actcol .btn, tbody tr.sel .
 .drawer header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .drawer header small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
 .drawer h3 { margin: 2px 0 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
-.drawer dl { flex: 1; overflow: auto; margin: 0; padding: 8px 20px; }
+.drawer dl { margin: 0; padding: 8px 20px; }
+.drawer { overflow-y: auto; }
+.dextra { flex: 1; padding: 4px 20px 16px; }
+.dextra h5 { margin: 14px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dextra p { margin: 0; font-size: 13px; line-height: 1.55; }
+.dextra .none { color: var(--muted); font-size: 12.5px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--r); }
+.dextra .more { display: inline-block; margin-top: 14px; }
 .drawer dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .drawer dt { color: var(--muted); font-size: 12.5px; flex: none; }
 .drawer dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
@@ -75,3 +81,13 @@ tbody tr:hover .actcol .btn, tbody tr:focus-visible .actcol .btn, tbody tr.sel .
 
 .empty-state { display: grid; gap: 4px; justify-items: center; padding: 36px 16px; text-align: center; color: var(--muted); font-size: 13px; }
 .empty-state b { color: var(--ink); font-size: 14px; }
+
+/* Loading placeholder while a chart measures its width */
+.skel { border-radius: var(--r); background: linear-gradient(90deg, var(--hover) 0%, var(--surface2) 50%, var(--hover) 100%); background-size: 200% 100%; animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.errpanel { max-width: 520px; margin: 12vh auto; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.errpanel h2 { margin: 0; font-size: 18px; }
+.errpanel p { margin: 0; color: var(--muted); }
+.errpanel .row { display: flex; gap: 8px; margin-top: 8px; }
+.tag { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 10.5px; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.kpinote { margin: -6px 0 14px; font-size: 11.5px; color: var(--muted); text-align: right; }

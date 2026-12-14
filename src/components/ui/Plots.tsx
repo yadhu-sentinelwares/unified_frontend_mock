@@ -127,6 +127,8 @@ export function StackedColumns({ rows, series, height = 190 }: { rows: StackRow[
 
   return (
     <div ref={ref} className="pchart" onMouseLeave={() => setHover(null)}>
+      {width === 0 && <div className="skel" style={{ height }} aria-hidden="true" />}
+      {width === 0 && <div className="skel" style={{ height }} aria-hidden="true" />}
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label="Stacked column chart">
           {ticks.map((t) => (
@@ -201,6 +203,7 @@ export function StackedBars({ rows, series }: { rows: BarRow[]; series: Series[]
 
   return (
     <div ref={ref} className="pchart" onMouseLeave={() => setHover(null)}>
+      {width === 0 && <div className="skel" style={{ height }} aria-hidden="true" />}
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label="Stacked bar chart">
           {rows.map((r, i) => {
@@ -287,6 +290,7 @@ export function LineArea({ points, name, height = 190, to }: { points: LinePoint
 
   return (
     <div ref={ref} className="pchart" onMouseLeave={() => setHover(null)}>
+      {width === 0 && <div className="skel" style={{ height }} aria-hidden="true" />}
       {width > 0 && n > 0 && (
         <svg width={width} height={height} role="img" aria-label={`${name} over time`}>
           {ticks.map((t) => (

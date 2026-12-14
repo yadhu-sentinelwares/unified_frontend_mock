@@ -74,6 +74,12 @@ describe("pages render", () => {
     expect(html).not.toContain('class="side');
   });
 
+  it("labels the figures that are illustrative rather than measured", () => {
+    const html = render("/sentiness/home/overview");
+    expect(html).toContain("illustrative");
+    expect(html).toContain("sample score");
+  });
+
   it("sends a product root or a section to its first page", () => {
     expect(firstPagePath("sentiness")).toBe("/sentiness/home/overview");
     expect(firstPagePath("surfacia", "findings")).toBe("/surfacia/findings/all");

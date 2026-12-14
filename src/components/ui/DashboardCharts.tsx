@@ -54,7 +54,7 @@ export function DashboardCharts({ product, item }: { product: Product; item: Nav
         </ChartFrame>
         <div className="stack">
           <div className="card">
-            <h4>Security posture</h4>
+            <h4>Security posture <span className="tag" title="Weights are chosen for this mock, not measured">sample score</span></h4>
             <PostureGauge parts={product.severity} />
           </div>
           <div className="card">
@@ -70,7 +70,7 @@ export function DashboardCharts({ product, item }: { product: Product; item: Nav
       <div className="grid2 even">
         <ChartFrame
           title="Open findings by severity"
-          meta="per day, sample split"
+          meta="per day, illustrative split"
           table={{ head: ["Day", ...SEV], rows: days.map((d) => [d.short, ...SEV.map((s) => d.values[s] ?? 0)]) }}
         >
           <Legend series={SEVERITY_SERIES} />
