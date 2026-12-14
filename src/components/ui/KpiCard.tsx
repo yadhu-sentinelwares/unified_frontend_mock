@@ -3,7 +3,6 @@ import { Icon } from "./Icon";
 import { Sparkline } from "./Sparkline";
 
 const ICONS: IconName[] = ["alert", "activity", "check", "coin"];
-const COLORS = ["#ef5350", "#3b6cf6", "#12b3a8", "#8e5cf6"];
 
 function noteTone(note: string): "red" | "grn" | "" {
   if (/critical|expiring/i.test(note)) return "red";
@@ -13,18 +12,18 @@ function noteTone(note: string): "red" | "grn" | "" {
 
 export function KpiRow({ items }: { items: KpiTuple[] }) {
   return (
-    <div className="row">
+    <div className="kpis">
       {items.map(([label, value, note], i) => (
-        <div key={label} className={`kpi k${i % 4}`}>
+        <div key={label} className="kpi">
           <div className="kt">
             <span>{label}</span>
-            <div className="ki">
-              <Icon name={ICONS[i % 4]} />
-            </div>
+            <Icon name={ICONS[i % 4]} size={16} />
           </div>
           <b>{value}</b>
-          <i className={`dl ${noteTone(note)}`}>{note}</i>
-          <Sparkline label={label} color={COLORS[i % 4]} />
+          <div className="kb">
+            <i className={`dl ${noteTone(note)}`}>{note}</i>
+            <Sparkline label={label} color={noteTone(note) === "red" ? "var(--crit)" : "var(--accent)"} />
+          </div>
         </div>
       ))}
     </div>

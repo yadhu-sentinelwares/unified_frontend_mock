@@ -1,5 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
-import { Hero } from "../components/ui/Hero";
+import { PageHeader } from "../components/ui/PageHeader";
+import { PriorityLegend } from "../components/layout/Sidebar";
 import { PriorityBadge } from "../components/ui/Badges";
 import { leftOut, sharedByEveryProduct } from "../data/shell";
 import { countEndpoints, countItems, countP1, getProduct } from "../lib/nav";
@@ -12,13 +13,12 @@ export function PriorityMapPage() {
 
   return (
     <>
-      <Hero
-        product={product.id}
-        icon="map"
+      <PageHeader
         crumbs={[product.name, "Priority map"]}
         title={`${product.name}: sections and sidebar items in priority order`}
-        desc="Section number is its order in the section bar. Item number is its order in the sidebar. The client sees only these pages; staff-only and platform endpoints are not used."
+        desc="Section number is its order in the sidebar. Item number is its order inside the section. The client sees only these pages; staff-only and platform endpoints are not used."
       />
+      <PriorityLegend />
 
       <div className="stats">
         <div><b>{product.sections.length}</b><span>sections</span></div>

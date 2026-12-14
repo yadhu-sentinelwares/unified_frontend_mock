@@ -3,7 +3,7 @@ export type IconName =
   | "home" | "findings" | "scans" | "reports" | "assets" | "integrations"
   | "settings" | "exposure" | "setup" | "profile" | "bolt" | "alert"
   | "activity" | "check" | "coin" | "bell" | "moon" | "sun" | "search"
-  | "chat" | "map" | "arrow-left" | "chevron";
+  | "chat" | "map" | "arrow-left" | "chevron" | "menu" | "close" | "sort" | "panel";
 
 /** 1 = every visit, 2 = weekly, 3 = setup or occasional. */
 export type Priority = 1 | 2 | 3;
@@ -16,6 +16,26 @@ export type KpiTuple = [label: string, value: string, note: string];
 export interface TableData {
   cols: string[];
   rows: string[][];
+}
+
+export type GraphKind = "domain" | "host" | "service" | "finding" | "data";
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  kind: GraphKind;
+  /** Column, left to right: 0 is where the surface starts. */
+  layer: number;
+  risk?: "Critical" | "High" | "Medium" | "Low";
+  /** Context shown when the node is hovered or selected. */
+  note: string;
+}
+
+/** Connected map of the same assets and findings the tables list. `path` is the attack path to highlight, in order. */
+export interface GraphData {
+  nodes: GraphNode[];
+  edges: [from: string, to: string][];
+  path?: { name: string; steps: string[] };
 }
 
 /** One sidebar entry. `ep` are existing CLIENT-scoped endpoints, shown as labels only. */
@@ -32,6 +52,7 @@ export interface NavItem {
   table?: TableData;
   filters?: string[];
   form?: [label: string, value: string][];
+  graph?: GraphData;
 }
 
 /** One section in the section bar. Its id doubles as its icon name. */

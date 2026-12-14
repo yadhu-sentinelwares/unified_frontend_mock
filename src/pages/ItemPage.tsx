@@ -1,10 +1,12 @@
 import { Navigate, useParams } from "react-router-dom";
+import { AssetGraph } from "../components/ui/AssetGraph";
 import { ApiPanel } from "../components/ui/ApiPanel";
-import { BarChart, Donut } from "../components/ui/Charts";
+import { DashboardCharts } from "../components/ui/DashboardCharts";
 import { DataTable } from "../components/ui/DataTable";
 import { FormMock } from "../components/ui/FormMock";
-import { Hero } from "../components/ui/Hero";
+import { PageHeader } from "../components/ui/PageHeader";
 import { KpiRow } from "../components/ui/KpiCard";
+import { NeedsAttention } from "../components/ui/NeedsAttention";
 import { ProgressList } from "../components/ui/Progress";
 import { firstPagePath, getItem, getProduct, getSection } from "../lib/nav";
 
@@ -20,9 +22,7 @@ export function ItemPage() {
 
   return (
     <>
-      <Hero
-        product={product.id}
-        icon={section.id}
+      <PageHeader
         crumbs={[product.name, section.label, item.label]}
         title={item.label}
         desc={item.desc}
@@ -39,18 +39,9 @@ export function ItemPage() {
         }
       />
       {item.kpi && <KpiRow items={item.kpi} />}
-      {item.chart && (
-        <div className="grid2">
-          <div className="card">
-            <h4>{item.chartTitle}</h4>
-            <BarChart values={item.chart} />
-          </div>
-          <div className="card">
-            <h4>Open findings by severity</h4>
-            <Donut parts={product.severity} />
-          </div>
-        </div>
-      )}
+      {item.chart && <DashboardCharts product={product} item={item} />}
+      {item.chart && <NeedsAttention product={product} />}
+      {item.graph && <AssetGraph graph={item.graph} />}
       {item.progress && <ProgressList items={item.progress} />}
       {item.form && <FormMock fields={item.form} />}
       {item.table && <DataTable table={item.table} filters={item.filters} />}

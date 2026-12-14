@@ -1,43 +1,83 @@
-/* Design tokens: colors, shadows, radius. Dark mode overrides the same names. */
+/* Design tokens shared by both products, aligned with the Sentiness console (ui/src/index.css):
+   flat surfaces, 1px translucent rules, one accent per product, one fixed severity scale. */
 :root {
-  --bg: #eef2f8;
-  --card: #ffffff;
-  --ink: #142033;
-  --muted: #64748b;
-  --line: #e4e9f1;
-  --brand: #3b6cf6;
-  --brand2: #12b3a8;
-  --brand-soft: #eaf0ff;
-  --surface2: #f7f9fc;
-  --hover: #f3f6fb;
-  --sidebg: #ffffff;
-  --barbg: #ffffff;
-  --fld: #ffffff;
-  --shadow: 0 1px 2px rgba(15, 35, 70, 0.05), 0 6px 20px rgba(15, 35, 70, 0.06);
-  --shadow-lg: 0 18px 50px rgba(15, 35, 70, 0.18);
-  --radius: 14px;
+  /* Light theme: a light grey page so white cards stand out */
+  --bg: oklch(0.975 0.003 260);
+  --sidebg: oklch(0.97 0.003 260);
+  --barbg: oklch(0.97 0.003 260);
+  --card: oklch(1 0 0);
+  --hover: oklch(0.95 0.004 260);
+  --surface2: oklch(0.965 0.003 260);
+  --fld: oklch(1 0 0);
+  --ink: oklch(0.22 0.01 260);
+  --muted: oklch(0.5 0.012 260);
+  --line: oklch(0 0 0 / 9%);
+  --line-strong: oklch(0 0 0 / 15%);
+  --active: oklch(0 0 0 / 6%);
 
-  --crit: #c62828;
-  --high: #ef6c00;
-  --med: #f9a825;
-  --low: #2e7d32;
-  --info: #546e7a;
+  --accent: oklch(0.55 0.16 250);
+  --accent-ink: oklch(0.99 0 0);
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --brand: var(--accent);
+  --brand-soft: var(--accent-soft);
+
+  --shadow: 0 1px 2px oklch(0 0 0 / 4%), 0 1px 3px oklch(0 0 0 / 3%);
+  --shadow-md: 0 6px 18px oklch(0 0 0 / 10%);
+  --shadow-lg: 0 16px 48px -12px oklch(0 0 0 / 28%);
+  --r-sm: 4px;
+  --r: 6px;
+  --r-lg: 8px;
+  --radius: var(--r-lg);
+
+  /* Severity: a fixed scale, never the brand colour. Low is blue, as in the console. */
+  --crit: oklch(0.48 0.19 25);
+  --high: oklch(0.64 0.17 48);
+  --med: oklch(0.77 0.16 92);
+  --low: oklch(0.56 0.12 245);
+  --info: oklch(0.6 0.02 260);
+  --high-ink: oklch(0.52 0.15 48);
+  --med-ink: oklch(0.5 0.11 85);
+  --good: oklch(0.52 0.14 155);
+  --warn: oklch(0.58 0.15 65);
+
+  --font: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+
+  --topbar-h: 48px;
+  --side-w: 232px;
+  --rail-w: 56px;
 }
+
+.app { --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent); --brand-soft: var(--accent-soft); }
+.app[data-product="sentiness"] { --accent: oklch(0.55 0.16 250); }
+.app[data-product="surfacia"] { --accent: oklch(0.52 0.1 185); }
 
 [data-theme="dark"] {
-  --bg: #0b1220;
-  --card: #121b2d;
-  --ink: #e6edf7;
-  --muted: #8fa0b8;
-  --line: #1f2b42;
-  --brand: #6b93ff;
-  --brand2: #3dd6c6;
-  --brand-soft: #17264a;
-  --surface2: #0f1829;
-  --hover: #16213a;
-  --sidebg: #0f1829;
-  --barbg: #0f1829;
-  --fld: #0f1829;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
-  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --bg: oklch(0.155 0.005 260);
+  --sidebg: oklch(0.17 0.005 260);
+  --barbg: oklch(0.17 0.005 260);
+  --card: oklch(0.19 0.006 260);
+  --hover: oklch(0.235 0.007 260);
+  --surface2: oklch(0.205 0.006 260);
+  --fld: oklch(0.17 0.005 260);
+  --ink: oklch(0.95 0.003 260);
+  --muted: oklch(0.68 0.01 260);
+  --line: oklch(1 0 0 / 8%);
+  --line-strong: oklch(1 0 0 / 14%);
+  --active: oklch(1 0 0 / 6%);
+  --accent-ink: oklch(0.16 0.01 260);
+  --shadow: none;
+  --shadow-md: 0 6px 18px oklch(0 0 0 / 40%);
+  --shadow-lg: 0 16px 48px -12px oklch(0 0 0 / 70%);
+  --crit: oklch(0.62 0.22 27);
+  --high: oklch(0.75 0.17 58);
+  --med: oklch(0.92 0.17 105);
+  --low: oklch(0.7 0.11 225);
+  --info: oklch(0.66 0.02 260);
+  --high-ink: var(--high);
+  --med-ink: var(--med);
+  --good: oklch(0.72 0.13 155);
+  --warn: oklch(0.8 0.14 75);
 }
+[data-theme="dark"] .app[data-product="sentiness"] { --accent: oklch(0.7 0.13 245); }
+[data-theme="dark"] .app[data-product="surfacia"] { --accent: oklch(0.76 0.11 180); }

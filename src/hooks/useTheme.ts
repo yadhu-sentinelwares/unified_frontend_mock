@@ -3,16 +3,17 @@ import { useCallback, useEffect, useState } from "react";
 export type Theme = "light" | "dark";
 const KEY = "sw-theme";
 
-function initial(): Theme {
+/** Dark unless the person chose light, as in the Sentiness console. */
+export function initialTheme(): Theme {
   try {
-    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
+    return localStorage.getItem(KEY) === "light" ? "light" : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(initial);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

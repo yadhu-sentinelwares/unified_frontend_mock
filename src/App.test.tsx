@@ -37,14 +37,32 @@ describe("pages render", () => {
     }
   });
 
-  it("shows the section bar in priority order for the current product", () => {
-    const html = render("/surfacia/findings/all");
-    const order = ["Home", "Findings", "Assets", "Exposure monitoring", "Scans", "Targets and scope", "Reports", "Integrations", "My profile"];
-    let last = -1;
-    for (const name of order) {
-      const at = html.indexOf(`</svg>${name}<`);
-      expect(at, name).toBeGreaterThan(last);
-      last = at;
+  it("lists each product's sections in its own priority order in the sidebar", () => {
+    const order = {
+      sentiness: ["Home", "Findings", "Assets", "Scans", "Reports", "Integrations", "Administration"],
+      surfacia: ["Home", "Targets and scope", "Scans", "Assets", "Findings", "Exposure monitoring", "Reports", "Integrations", "My profile"],
+    };
+    for (const [id, names] of Object.entries(order)) {
+      const html = render(`/${id}/home/${id === "sentiness" ? "overview" : "dash"}`);
+      let last = -1;
+      for (const name of names) {
+        const at = html.indexOf(`<span class="gl">${name}</span>`);
+        expect(at, `${id}: ${name}`).toBeGreaterThan(last);
+        last = at;
+      }
+    }
+  });
+
+  it("shows only the current product's navigation", () => {
+    expect(render("/sentiness/home/overview")).not.toContain("Exposure monitoring");
+    expect(render("/surfacia/home/dash")).not.toContain("Administration");
+  });
+
+  it("draws the connected map with its attack path on the graph pages", () => {
+    for (const path of ["/surfacia/assets/graph", "/sentiness/home/surface"]) {
+      const html = render(path);
+      expect(html, path).toContain("Connected map");
+      expect(html).toContain("Attack path");
     }
   });
 

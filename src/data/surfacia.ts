@@ -9,7 +9,7 @@ export const surfacia: Product = {
   name: "Surfacia",
   tag: "Attack surface",
   icon: "exposure",
-  severity: [["Critical", 6, "#c62828"], ["High", 19, "#ef6c00"], ["Medium", 38, "#f9a825"], ["Low", 24, "#2e7d32"]],
+  severity: [["Critical", 6, "var(--crit)"], ["High", 19, "var(--high)"], ["Medium", 38, "var(--med)"], ["Low", 24, "var(--low)"]],
   sections: [
     {
       id: "home",
@@ -248,6 +248,22 @@ export const surfacia: Product = {
           p: 2,
           desc: "Hosts, IPs and services as a connected map.",
           ep: ["GET /api/v2/scans/{id}/graph"],
+          graph: {
+            nodes: [
+              { id: "d", label: "example.com", kind: "domain", layer: 0, note: "Root domain, verified. 6 domains and 412 hosts sit under this scope." },
+              { id: "www", label: "www.example.com", kind: "host", layer: 1, risk: "Low", note: "93.184.216.34. Live. Server version disclosed (fixed)." },
+              { id: "dev", label: "dev.example.com", kind: "host", layer: 1, risk: "High", note: "10.0.4.12. Live. First seen this week. Exposes a .git directory." },
+              { id: "shop", label: "shop.example.com", kind: "host", layer: 1, risk: "High", note: "Live. Serves weak TLS ciphers (potential)." },
+              { id: "api", label: "api.example.com", kind: "host", layer: 1, risk: "Medium", note: "Live. Missing HSTS header (verified)." },
+              { id: "old", label: "old.example.com", kind: "host", layer: 1, note: "Not live. First seen 2023. No open services." },
+              { id: "git", label: "Exposed .git directory", kind: "finding", layer: 2, risk: "Critical", note: "Verified. Source and history readable by anyone. Chokepoint of the attack chain." },
+              { id: "tls", label: "Weak TLS ciphers", kind: "finding", layer: 2, risk: "High", note: "Potential. Chokepoint of the weak TLS to session hijack chain." },
+              { id: "hsts", label: "Missing HSTS", kind: "finding", layer: 2, risk: "Medium", note: "Verified. Browsers may use plain HTTP on first visit." },
+              { id: "creds", label: "Database credentials", kind: "data", layer: 3, risk: "Critical", note: "Found in repository history. Lets an attacker reach the database." }
+            ],
+            edges: [["d", "www"], ["d", "dev"], ["d", "shop"], ["d", "api"], ["d", "old"], ["dev", "git"], ["shop", "tls"], ["api", "hsts"], ["git", "creds"]],
+            path: { name: "Exposed .git to database creds", steps: ["d", "dev", "git", "creds"] }
+          },
           table: {
             cols: ["Node type", "Count"],
             rows: [["Domains", "6"], ["Hosts", "412"], ["IPs", "58"]]

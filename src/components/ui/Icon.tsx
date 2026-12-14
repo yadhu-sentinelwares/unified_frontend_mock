@@ -25,6 +25,10 @@ const PATHS: Record<IconName, string> = {
   map: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14",
   "arrow-left": "M19 12H5 M11 6l-6 6 6 6",
   chevron: "M9 6l6 6-6 6",
+  menu: "M4 7h16 M4 12h16 M4 17h16",
+  close: "M6 6l12 12 M18 6L6 18",
+  sort: "M8 4v16 M4 8l4-4 4 4 M16 20V4 M12 16l4 4 4-4",
+  panel: "M4 5h16v14H4z M9 5v14",
 };
 
 interface Props {
@@ -42,7 +46,7 @@ export function Icon({ name, size = 18, className }: Props) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

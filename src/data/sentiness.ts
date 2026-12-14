@@ -9,7 +9,7 @@ export const sentiness: Product = {
   name: "Sentiness",
   tag: "AI pentest",
   icon: "bolt",
-  severity: [["Critical", 3, "#c62828"], ["High", 9, "#ef6c00"], ["Medium", 18, "#f9a825"], ["Low", 12, "#2e7d32"]],
+  severity: [["Critical", 3, "var(--crit)"], ["High", 9, "var(--high)"], ["Medium", 18, "var(--med)"], ["Low", 12, "var(--low)"]],
   sections: [
     {
       id: "home",
@@ -73,6 +73,19 @@ export const sentiness: Product = {
           p: 3,
           desc: "Hosts and paths our scans touched, and the routes tied to findings.",
           ep: ["GET /api/surface"],
+          graph: {
+            nodes: [
+              { id: "shop", label: "shop.example.com", kind: "host", layer: 0, risk: "Critical", note: "Verified asset. Seen in 3 scans; 3 findings tied to its routes." },
+              { id: "api", label: "api.example.com", kind: "host", layer: 0, risk: "Medium", note: "Verified asset. Seen in 2 scans." },
+              { id: "orders", label: "/api/orders", kind: "service", layer: 1, risk: "Critical", note: "Route seen in 3 scans. 2 findings." },
+              { id: "login", label: "/login", kind: "service", layer: 1, risk: "Medium", note: "Route seen in 5 scans. 1 finding." },
+              { id: "users", label: "/v2/users", kind: "service", layer: 1, note: "Route seen in 2 scans. No findings." },
+              { id: "sqli", label: "SQL injection", kind: "finding", layer: 2, risk: "Critical", note: "Open, owner Priya. Confirmed by exploit verification." },
+              { id: "rate", label: "Missing rate limit", kind: "finding", layer: 2, risk: "Medium", note: "Open, no owner yet." }
+            ],
+            edges: [["shop", "orders"], ["shop", "login"], ["api", "users"], ["orders", "sqli"], ["login", "rate"]],
+            path: { name: "SQL injection in /api/orders", steps: ["shop", "orders", "sqli"] }
+          },
           table: {
             cols: ["Host", "Path", "Seen in", "Findings"],
             rows: [
@@ -319,7 +332,7 @@ export const sentiness: Product = {
     },
     {
       id: "assets",
-      label: "Assets and scope",
+      label: "Assets",
       why: "What Sentiness is allowed to test and what it knows about it.",
       items: [
         {
@@ -447,7 +460,7 @@ export const sentiness: Product = {
     },
     {
       id: "settings",
-      label: "Settings",
+      label: "Administration",
       why: "Rarely changed rules, limits and usage.",
       items: [
         {
