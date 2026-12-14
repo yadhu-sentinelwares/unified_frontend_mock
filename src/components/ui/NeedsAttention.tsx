@@ -20,14 +20,14 @@ export function NeedsAttention({ product }: { product: Product }) {
   const sev = col("Severity"), name = col("Finding"), status = col("Status");
   const where = all.cols.findIndex((c) => c === "Target" || c === "Asset");
   const urgent = all.rows
-    .filter((r) => r[status] !== "Fixed")
+    .filter((r) => r[status] !== "Fixed" && r[status] !== "Ignored")
     .sort((a, b) => RANK[a[sev]] - RANK[b[sev]])
     .slice(0, 4);
 
   return (
     <div className="grid2 attn">
       <div className="card">
-        <h4>Fix first: open findings by severity</h4>
+        <div className="cardhead"><h4>Fix first: open findings by severity</h4></div>
         <ul className="urgent">
           {urgent.map((r) => (
             <li key={r[name]}>
@@ -42,7 +42,7 @@ export function NeedsAttention({ product }: { product: Product }) {
       </div>
       {chains && (
         <div className="card">
-          <h4>Attack chains: fix one point, break the chain</h4>
+          <div className="cardhead"><h4>Attack chains: fix one point, break the chain</h4></div>
           <ul className="urgent">
             {chains.rows.map((r) => (
               <li key={r[0]} className="chain">

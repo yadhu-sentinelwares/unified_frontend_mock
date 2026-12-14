@@ -43,9 +43,8 @@
 .menu .who b { display: block; }
 .menu .who span { color: var(--muted); font-size: 12px; }
 .menu .grp { padding: 8px 14px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.menu a { display: flex; justify-content: space-between; gap: 8px; padding: 7px 14px; cursor: pointer; }
-.menu a:hover { background: var(--hover); }
-.menu a em { font-style: normal; color: var(--muted); font-size: 11px; font-family: var(--mono); }
+.menu .mrow { display: flex; justify-content: space-between; gap: 8px; padding: 7px 14px; }
+.menu .mrow em { font-style: normal; color: var(--muted); font-size: 11px; font-family: var(--mono); }
 
 @media (max-width: 1100px) { .tsearch { width: 200px; } .ptab small { display: none; } }
 @media (max-width: 960px) {

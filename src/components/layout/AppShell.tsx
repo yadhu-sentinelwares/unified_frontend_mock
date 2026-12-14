@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { ChatWidget } from "../chat/ChatWidget";
 import { CommandPalette } from "./CommandPalette";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { ToastProvider } from "../ui/Toast";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { useCurrent } from "../../hooks/useCurrent";
@@ -14,6 +16,7 @@ export function AppShell() {
   const { isMap, product, section } = useCurrent();
   const { pathname } = useLocation();
   const shown = product ?? defaultProduct;
+  const isChat = pathname === "/chatbot";
   const [drawer, setDrawer] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -41,10 +44,12 @@ export function AppShell() {
   }, [drawer]);
 
   return (
+    <ToastProvider>
     <div className="app" data-product={shown.id}>
       <a className="skip" href="#content">Skip to content</a>
       <TopBar theme={theme} onToggleTheme={toggle} onMenu={() => setDrawer((d) => !d)} menuOpen={drawer} onSearch={() => setPalette(true)} />
       <div className={`shell${collapsed ? " rail" : ""}`}>
+        {!isChat && (
         <Sidebar
           product={shown}
           section={section}
@@ -53,13 +58,17 @@ export function AppShell() {
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((c) => !c)}
         />
+        )}
         {drawer && <div className="scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
-        <main id="content" key={pathname}>
-          <Outlet />
+        <main id="content" key={pathname} className={isChat ? "full" : undefined}>
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <ChatWidget />
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
     </div>
+    </ToastProvider>
   );
 }

@@ -20,7 +20,7 @@ export const sentiness: Product = {
           id: "overview",
           label: "Overview",
           p: 1,
-          desc: "Open findings by severity, scans this month and credits left.",
+          desc: "Open findings, scans this month and credits left.",
           ep: ["GET /api/me", "GET /api/scans", "GET /api/findings", "GET /api/billing"],
           kpi: [
             ["Open findings", "42", "3 critical"],
@@ -125,6 +125,7 @@ export const sentiness: Product = {
           label: "Finding detail and fix guidance",
           p: 1,
           desc: "Proof, evidence, steps to reproduce and AI-written fix guidance.",
+          about: "SQL injection in /api/orders",
           ep: ["GET /api/scans/{id}/evidence/{eid}", "POST /api/findings/{fp}/fix", "PATCH /api/findings/{fp}"],
           table: {
             cols: ["Part", "Content"],

@@ -12,12 +12,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const input = useRef<HTMLInputElement>(null);
 
   const all = useMemo(
-    () =>
-      products.flatMap((p) =>
+    () => [
+      { to: "/chatbot", label: "Ask Surfacia", where: "Assistant", hay: "ask surfacia assistant chatbot chat" },
+      ...products.flatMap((p) =>
         p.sections.flatMap((s) =>
           s.items.map((i) => ({ to: pagePath(p.id, s.id, i.id), label: i.label, where: `${p.name} / ${s.label}`, hay: `${i.label} ${s.label} ${p.name} ${i.desc}`.toLowerCase() })),
         ),
       ),
+    ],
     [],
   );
   const hits = useMemo(() => {

@@ -42,3 +42,48 @@ export function countEndpoints(product: Product): number {
 export function countP1(product: Product): number {
   return product.sections.reduce((n, s) => n + s.items.filter((i) => i.p === 1).length, 0);
 }
+
+/**
+ * Where a chart mark or card should lead, or undefined when there is nothing to show there.
+ * The page must exist, and when `needle` or filter values are given, at least one row of that
+ * page's table must match, so a click never lands on an empty list.
+ */
+export function destination(
+  product: Product,
+  section: string,
+  item: string,
+  opts: { filters?: Record<string, string>; needle?: string } = {},
+): string | undefined {
+  const page = getSection(product, section) && getItem(getSection(product, section)!, item);
+  if (!page) return undefined;
+  const { filters = {}, needle } = opts;
+  if (needle || Object.keys(filters).length) {
+    const t = page.table;
+    if (!t) return undefined;
+    const has = t.rows.some(
+      (r) =>
+        (!needle || r.some((c) => c.toLowerCase().includes(needle.toLowerCase()))) &&
+        Object.entries(filters).every(([col, v]) => r[t.cols.indexOf(col)] === v),
+    );
+    if (!has) return undefined;
+  }
+  const q = new URLSearchParams(filters);
+  if (needle) q.set("q", needle);
+  const qs = q.toString();
+  return pagePath(product.id, section, item) + (qs ? `?${qs}` : "");
+}
+
+/** The detail page for a KPI card, chosen by what its label measures. */
+export function kpiDestination(product: Product, label: string): string | undefined {
+  const d = (s: string, i: string, filters?: Record<string, string>) => destination(product, s, i, { filters });
+  if (/limit/i.test(label)) return undefined;
+  if (/credit|spent|held/i.test(label)) return d("settings", "billing") ?? d("setup", "plan");
+  if (/fixed/i.test(label)) return d("findings", "all", { Status: "Fixed" });
+  if (/critical/i.test(label) && /finding|open/i.test(label)) return d("findings", "all", { Severity: "Critical" });
+  if (/finding/i.test(label)) return d("findings", "all");
+  if (/scan/i.test(label)) return d("scans", "all");
+  if (/cert/i.test(label)) return d("home", "certs");
+  if (/risk score/i.test(label)) return d("home", "risk");
+  if (/^assets$/i.test(label)) return d("assets", "hosts");
+  return undefined;
+}

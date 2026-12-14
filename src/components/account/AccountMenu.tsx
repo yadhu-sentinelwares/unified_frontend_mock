@@ -21,7 +21,7 @@ export function AccountMenu() {
         {sampleUser.initials}
       </button>
       {open && (
-        <div className="menu open" role="menu">
+        <div className="menu open">
           <div className="who">
             <b>{sampleUser.name}</b>
             <span>
@@ -30,10 +30,10 @@ export function AccountMenu() {
           </div>
           <div className="grp">Account (shared by every product)</div>
           {accountMenu.map((m) => (
-            <a key={m.endpoint} role="menuitem">
+            <div key={m.endpoint} className="mrow">
               <span>{m.label}</span>
               <em>{m.endpoint}</em>
-            </a>
+            </div>
           ))}
         </div>
       )}

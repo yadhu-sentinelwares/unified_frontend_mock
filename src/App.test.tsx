@@ -66,6 +66,30 @@ describe("pages render", () => {
     }
   });
 
+  it("renders the assistant as its own page at /chatbot, without a product sidebar", () => {
+    const html = render("/chatbot");
+    expect(html).toContain("Ask Surfacia");
+    expect(html).toContain("Which findings should I fix first?");
+    expect(html).not.toContain("Page not found");
+    expect(html).not.toContain('class="side');
+  });
+
+  it("shows progress for management and the fix list for developers, with no severity charts or invented score", () => {
+    for (const path of ["/sentiness/home/overview", "/surfacia/home/dash"]) {
+      const html = render(path);
+      expect(html, path).toContain("Remediation progress");
+      expect(html).toContain("Fix first");
+      expect(html).not.toContain("<h4>Open findings by severity</h4>");
+      expect(html).not.toContain("<h3>Open findings by severity</h3>");
+      expect(html).not.toContain("Security posture");
+    }
+  });
+
+  it("labels the figures that are illustrative rather than measured", () => {
+    const html = render("/sentiness/home/overview");
+    expect(html).toContain("illustrative");
+  });
+
   it("sends a product root or a section to its first page", () => {
     expect(firstPagePath("sentiness")).toBe("/sentiness/home/overview");
     expect(firstPagePath("surfacia", "findings")).toBe("/surfacia/findings/all");

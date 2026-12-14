@@ -1,9 +1,9 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { PageHeader } from "../components/ui/PageHeader";
 import { PriorityLegend } from "../components/layout/Sidebar";
 import { PriorityBadge } from "../components/ui/Badges";
 import { leftOut, sharedByEveryProduct } from "../data/shell";
-import { countEndpoints, countItems, countP1, getProduct } from "../lib/nav";
+import { countEndpoints, countItems, countP1, getProduct, pagePath } from "../lib/nav";
 
 /** Every section and item of a product in display order, plus what is shared and what is left out. */
 export function PriorityMapPage() {
@@ -32,7 +32,7 @@ export function PriorityMapPage() {
           <div key={s.id} className="mcard">
             <h4>
               <span className="rank">{i + 1}</span>
-              {s.label}
+              <Link to={pagePath(product.id, s.id)} title={`Open ${s.label}`}>{s.label}</Link>
             </h4>
             <p>{s.why}</p>
             <ol>
@@ -40,7 +40,7 @@ export function PriorityMapPage() {
                 <li key={it.id}>
                   <span className="no">{j + 1}</span>
                   <PriorityBadge p={it.p} />
-                  {it.label}
+                  <Link to={pagePath(product.id, s.id, it.id)}>{it.label}</Link>
                   <span className="c">{it.ep.length} ep</span>
                 </li>
               ))}

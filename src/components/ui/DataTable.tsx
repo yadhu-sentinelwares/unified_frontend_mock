@@ -1,16 +1,32 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { TableData } from "../../types/nav";
 import { Cell } from "./Badges";
 import { Icon } from "./Icon";
+import { useToast } from "./Toast";
 
 interface Props {
   table: TableData;
   /** Filter labels such as "Severity: all". A label whose name matches a column becomes a working select. */
   filters?: string[];
+  /** Extra content for a row's detail panel (evidence, fix guidance). */
+  extra?: (cols: string[], row: string[]) => ReactNode;
 }
 
 const PAGE_SIZE = 8;
 const SEV_RANK: Record<string, number> = { Critical: 0, High: 1, Medium: 2, Low: 3, Info: 4 };
+
+/** Downloads the rows currently shown (after search and filters) as a CSV file. Runs in the browser only. */
+function exportCsv(cols: string[], rows: string[][]) {
+  const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const text = [cols, ...rows].map((r) => r.map(cell).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "export.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const compare = (a: string, b: string) =>
@@ -23,10 +39,14 @@ interface Select {
 }
 
 /** Searchable, filterable, sortable, paged table. Click a row for its detail panel. Sample data only. */
-export function DataTable({ table, filters }: Props) {
+export function DataTable({ table, filters, extra }: Props) {
   const { cols, rows } = table;
-  const [q, setQ] = useState("");
-  const [chosen, setChosen] = useState<Record<string, string>>({});
+  // A chart or card can open this table already searched or filtered: ?q=text&Severity=Critical.
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") ?? "");
+  const [chosen, setChosen] = useState<Record<string, string>>(() =>
+    Object.fromEntries(cols.filter((c) => params.get(c)).map((c) => [c, params.get(c)!])),
+  );
   const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
   const [page, setPage] = useState(0);
   const [detail, setDetail] = useState<number | null>(null);
@@ -35,6 +55,13 @@ export function DataTable({ table, filters }: Props) {
     const names = (filters ?? []).map((f) => f.split(":")[0].trim());
     // Severity and status are worth filtering on any longer table, even without a declared filter.
     if (rows.length > PAGE_SIZE) for (const n of ["Severity", "Status"]) if (!names.includes(n)) names.push(n);
+    // Any other column with a few distinct values (type, ownership, risk, live) filters too, up to three.
+    if (rows.length >= 4) {
+      for (const c of cols) {
+        const vals = new Set(rows.map((r) => r[cols.indexOf(c)]));
+        if (names.length < 3 && !names.includes(c) && vals.size >= 2 && vals.size <= 6 && vals.size < rows.length) names.push(c);
+      }
+    }
     const out: Select[] = [];
     for (const name of names) {
       const col = cols.findIndex((c) => c.toLowerCase() === name.toLowerCase());
@@ -62,7 +89,6 @@ export function DataTable({ table, filters }: Props) {
   const cur = Math.min(page, pages - 1);
   const shown = view.slice(cur * PAGE_SIZE, cur * PAGE_SIZE + PAGE_SIZE);
   const active = q || Object.values(chosen).some(Boolean);
-  const showBar = rows.length > 3 || selects.length > 0 || staticChips.length > 0;
 
   const onSort = (col: number) => {
     setSort((s) => (s?.col !== col ? { col, dir: 1 } : s.dir === 1 ? { col, dir: -1 } : null));
@@ -76,9 +102,9 @@ export function DataTable({ table, filters }: Props) {
 
   return (
     <div className="card tcard">
-      {showBar && (
+      {(
         <div className="toolbar">
-          <label className="tfind">
+          {(rows.length > 3 || q) && <label className="tfind">
             <Icon name="search" size={14} />
             <input
               value={q}
@@ -89,7 +115,7 @@ export function DataTable({ table, filters }: Props) {
               placeholder="Search this table"
               aria-label="Search this table"
             />
-          </label>
+          </label>}
           {selects.map((s) => (
             <select
               key={s.name}
@@ -114,10 +140,13 @@ export function DataTable({ table, filters }: Props) {
             <button className="btn ghost" type="button" onClick={reset}>Clear</button>
           )}
           <span className="spacer" />
-          <button className="btn sec" type="button">Export</button>
+          <button className="btn sec" type="button" onClick={() => exportCsv(cols, view.map((v) => v.row))} title="Download the rows shown, as CSV">Export CSV</button>
         </div>
       )}
 
+      {rows.length === 0 ? (
+        <div className="empty-state"><b>Nothing here yet</b><span>This list fills in when the product reports data for it.</span></div>
+      ) : (
       <div className="tscroll">
         <table>
           <thead>
@@ -162,6 +191,7 @@ export function DataTable({ table, filters }: Props) {
           </tbody>
         </table>
       </div>
+      )}
 
       <div className="tfoot">
         <span>
@@ -177,12 +207,13 @@ export function DataTable({ table, filters }: Props) {
         )}
       </div>
 
-      {detail !== null && <DetailPanel cols={cols} row={rows[detail]} onClose={() => setDetail(null)} />}
+      {detail !== null && <DetailPanel cols={cols} row={rows[detail]} extra={extra} onClose={() => setDetail(null)} />}
     </div>
   );
 }
 
-function DetailPanel({ cols, row, onClose }: { cols: string[]; row: string[]; onClose: () => void }) {
+function DetailPanel({ cols, row, extra, onClose }: { cols: string[]; row: string[]; extra?: Props["extra"]; onClose: () => void }) {
+  const toast = useToast();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -211,8 +242,18 @@ function DetailPanel({ cols, row, onClose }: { cols: string[]; row: string[]; on
             </div>
           ))}
         </dl>
+        {extra && <div className="dextra">{extra(cols, row)}</div>}
         <footer>
-          <button className="btn" type="button">Open full record</button>
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              const text = cols.map((c, i) => `${c}: ${row[i]}`).join("\n");
+              navigator.clipboard?.writeText(text).then(() => toast("Details copied."), () => toast("Could not copy.", "error"));
+            }}
+          >
+            Copy details
+          </button>
           <button className="btn sec" type="button" onClick={onClose}>Close</button>
         </footer>
       </aside>

@@ -53,6 +53,8 @@ export interface NavItem {
   filters?: string[];
   form?: [label: string, value: string][];
   graph?: GraphData;
+  /** For a detail page: the table row (by its Finding column) its content describes. */
+  about?: string;
 }
 
 /** One section in the section bar. Its id doubles as its icon name. */
